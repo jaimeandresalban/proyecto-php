@@ -1,34 +1,26 @@
 # 🎓 Sistema de Registro de Estudiantes
 
-Un sistema web desarrollado en PHP para la gestión de registros estudiantiles en instituciones educativas.
+Sistema web desarrollado en PHP, MySQL y Bootstrap para la gestión de registros estudiantiles.
 
 ## ✨ Características
 
-- 📝 Formulario de registro de estudiantes
-- 💾 Almacenamiento en base de datos MySQL
-- 📊 Estadísticas en tiempo real
-- 🗑️ Eliminación de registros
-- 🎨 Interfaz responsive con Bootstrap
+- ✅ Registro de estudiantes
+- ✅ Edición de registros
+- ✅ Eliminación con confirmación
+- ✅ Estadísticas en tiempo real
+- ✅ Diseño responsive con Bootstrap
 - ✅ Validación de formularios
-- 🔍 Listado dinámico de estudiantes
 
 ## 🛠️ Tecnologías Utilizadas
 
-- **Backend:** PHP 8.x
-- **Base de datos:** MySQL
-- **Frontend:** HTML5, CSS3, Bootstrap 5
-- **Servidor:** Apache (WampServer)
-- **Control de versiones:** Git & GitHub
+- PHP 8.0+
+- MySQL
+- Bootstrap 5
+- XAMPP
+- HTML5, CSS3, JavaScript
 
-## 📋 Requisitos del Sistema
-
-- PHP 7.4 o superior
-- MySQL 5.7 o superior
-- Servidor web Apache
-- Navegador web moderno
-
-## 🚀 Instalación
+## 📦 Instalación
 
 1. Clonar el repositorio:
 ```bash
-git clone https://github.com/tu-usuario/proyecto-php.git
+git clone https://github.com/JAIMEANDRESALBAN/proyecto-php.git

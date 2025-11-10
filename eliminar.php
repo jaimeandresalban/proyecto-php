@@ -1,25 +1,25 @@
 <?php
-include 'database.php';
+include 'conexion.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
-    $id = intval($_POST['id']);
+// Obtener el ID del estudiante a eliminar
+$id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+
+if ($id > 0) {
+    // Eliminar el estudiante
+    $sql = "DELETE FROM estudiantes WHERE id = ?";
+    $stmt = $conexion->prepare($sql);
+    $stmt->bind_param("i", $id);
     
-    try {
-        // Marcar como inactivo en lugar de eliminar
-        $stmt = $pdo->prepare("UPDATE estudiantes SET activo = FALSE WHERE id = ?");
-        $stmt->execute([$id]);
-        
-        // Redirigir con mensaje de éxito
+    if ($stmt->execute()) {
         header("Location: index.php?success=eliminado");
-        exit();
-        
-    } catch(PDOException $e) {
-        header("Location: index.php?error=eliminar");
-        exit();
+    } else {
+        header("Location: index.php?error=eliminacion");
     }
+    
+    $stmt->close();
 } else {
-    // Si alguien intenta acceder directamente
     header("Location: index.php");
-    exit();
 }
+
+$conexion->close();
 ?>

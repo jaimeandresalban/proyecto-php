@@ -1,0 +1,19 @@
+# No subir archivos de configuración sensibles
+config.php
+.env
+
+# No subir archivos de XAMPP
+/xampp/
+/hotdocs/
+
+# No subir archivos temporales
+*.tmp
+*.log
+
+# No subir la base de datos
+*.sql
+*.mdb
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

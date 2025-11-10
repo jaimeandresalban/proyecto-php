@@ -1,78 +1,63 @@
 <?php
-include 'database.php';
+include 'conexion.php';
 
-try {
-    // Total de estudiantes activos
-    $stmt = $pdo->query("SELECT COUNT(*) as total FROM estudiantes WHERE activo = TRUE");
-    $total_result = $stmt->fetch(PDO::FETCH_ASSOC);
-    $total = $total_result['total'] ?? 0;
+// Total de estudiantes
+$sql_total = "SELECT COUNT(*) as total FROM estudiantes";
+$resultado_total = $conexion->query($sql_total);
+$total_estudiantes = $resultado_total->fetch_assoc()['total'];
 
-    // Estudiantes por carrera
-    $stmt = $pdo->query("SELECT carrera, COUNT(*) as cantidad FROM estudiantes WHERE activo = TRUE GROUP BY carrera");
-    $carreras = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Estudiantes por carrera
+$sql_carreras = "SELECT carrera, COUNT(*) as cantidad FROM estudiantes GROUP BY carrera";
+$resultado_carreras = $conexion->query($sql_carreras);
 
-    // Promedio de semestre
-    $stmt = $pdo->query("SELECT AVG(semestre) as promedio FROM estudiantes WHERE activo = TRUE");
-    $promedio_result = $stmt->fetch(PDO::FETCH_ASSOC);
-    $promedio = $promedio_result['promedio'] ?? 0;
+// Promedio de edad
+$sql_edad = "SELECT AVG(edad) as promedio_edad FROM estudiantes WHERE edad IS NOT NULL";
+$resultado_edad = $conexion->query($sql_edad);
+$promedio_edad = $resultado_edad->fetch_assoc()['promedio_edad'];
 
-    echo '<div class="row text-center">';
-    
-    // Total estudiantes
-    echo '<div class="col-md-4 mb-3">';
-    echo '<div class="card bg-light">';
-    echo '<div class="card-body">';
-    echo '<h3 class="text-primary">' . $total . '</h3>';
-    echo '<small>Total Estudiantes</small>';
-    echo '</div>';
-    echo '</div>';
-    echo '</div>';
-    
-    // Promedio semestre
-    echo '<div class="col-md-4 mb-3">';
-    echo '<div class="card bg-light">';
-    echo '<div class="card-body">';
-    echo '<h3 class="text-success">' . ($promedio ? number_format($promedio, 1) : '0.0') . '</h3>';
-    echo '<small>Promedio Semestre</small>';
-    echo '</div>';
-    echo '</div>';
-    echo '</div>';
-    
-    // Carreras
-    echo '<div class="col-md-4 mb-3">';
-    echo '<div class="card bg-light">';
-    echo '<div class="card-body">';
-    echo '<h3 class="text-info">' . count($carreras) . '</h3>';
-    echo '<small>Carreras Activas</small>';
-    echo '</div>';
-    echo '</div>';
-    echo '</div>';
-    
-    echo '</div>';
+// Semestre más común
+$sql_semestre = "SELECT semestre, COUNT(*) as cantidad FROM estudiantes GROUP BY semestre ORDER BY cantidad DESC LIMIT 1";
+$resultado_semestre = $conexion->query($sql_semestre);
+$semestre_comun = $resultado_semestre->fetch_assoc();
 
-    // Distribución por carrera
-    if (count($carreras) > 0 && $total > 0) {
-        echo '<div class="mt-3">';
-        echo '<h6>📈 Distribución por Carrera:</h6>';
-        foreach ($carreras as $carrera) {
-            $porcentaje = ($carrera['cantidad'] / $total) * 100;
-            echo '<div class="mb-2">';
-            echo '<small><strong>' . htmlspecialchars($carrera['carrera']) . '</strong> (' . $carrera['cantidad'] . ' - ' . number_format($porcentaje, 1) . '%)</small>';
-            echo '<div class="progress" style="height: 8px;">';
-            echo '<div class="progress-bar" role="progressbar" style="width: ' . $porcentaje . '%"></div>';
-            echo '</div>';
-            echo '</div>';
-        }
-        echo '</div>';
-    } else {
-        echo '<div class="text-center text-muted">';
-        echo '<small>No hay datos de distribución disponibles</small>';
+echo '<div class="row text-center">';
+echo '<div class="col-md-6 mb-3">';
+echo '<div class="card bg-light">';
+echo '<div class="card-body">';
+echo '<h3 class="text-primary">' . $total_estudiantes . '</h3>';
+echo '<p class="mb-0">Total Estudiantes</p>';
+echo '</div>';
+echo '</div>';
+echo '</div>';
+
+echo '<div class="col-md-6 mb-3">';
+echo '<div class="card bg-light">';
+echo '<div class="card-body">';
+echo '<h3 class="text-success">' . ($promedio_edad ? round($promedio_edad, 1) : 'N/A') . '</h3>';
+echo '<p class="mb-0">Edad Promedio</p>';
+echo '</div>';
+echo '</div>';
+echo '</div>';
+echo '</div>';
+
+if ($resultado_carreras->num_rows > 0) {
+    echo '<h6 class="mt-3">📈 Estudiantes por Carrera:</h6>';
+    echo '<div class="list-group">';
+    while($carrera = $resultado_carreras->fetch_assoc()) {
+        echo '<div class="list-group-item d-flex justify-content-between align-items-center">';
+        echo htmlspecialchars($carrera['carrera']);
+        echo '<span class="badge bg-primary rounded-pill">' . $carrera['cantidad'] . '</span>';
         echo '</div>';
     }
-    
-} catch(PDOException $e) {
-    echo '<div class="alert alert-warning">';
-    echo '<small>⚠️ Las estadísticas no están disponibles temporalmente</small>';
     echo '</div>';
 }
+
+if ($semestre_comun) {
+    echo '<div class="mt-3 p-3 bg-light rounded">';
+    echo '<h6>📊 Semestre más común:</h6>';
+    echo '<p class="mb-0">Semestre ' . $semestre_comun['semestre'] . ' con ' . $semestre_comun['cantidad'] . ' estudiantes</p>';
+    echo '</div>';
+}
+
+$conexion->close();
 ?>

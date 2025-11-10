@@ -1,67 +1,46 @@
 <?php
-include 'database.php';
+include 'conexion.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // Obtener y limpiar datos del formulario
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nombre = trim($_POST['nombre']);
     $email = trim($_POST['email']);
     $carrera = trim($_POST['carrera']);
     $semestre = intval($_POST['semestre']);
-    $edad = isset($_POST['edad']) && !empty($_POST['edad']) ? intval($_POST['edad']) : NULL;
-    $telefono = isset($_POST['telefono']) && !empty($_POST['telefono']) ? trim($_POST['telefono']) : NULL;
+    $edad = !empty($_POST['edad']) ? intval($_POST['edad']) : NULL;
+    $telefono = !empty($_POST['telefono']) ? trim($_POST['telefono']) : NULL;
 
     // Validaciones básicas
-    $errores = [];
-    
-    if (empty($nombre)) {
-        $errores[] = "El nombre es requerido";
-    }
-    
-    if (empty($email)) {
-        $errores[] = "El email es requerido";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errores[] = "El email no es válido";
-    }
-    
-    if (empty($carrera)) {
-        $errores[] = "La carrera es requerida";
-    }
-    
-    if (empty($semestre) || $semestre < 1 || $semestre > 12) {
-        $errores[] = "El semestre debe ser entre 1 y 12";
-    }
-
-    // Si hay errores, redirigir
-    if (!empty($errores)) {
-        header("Location: index.php?error=datos_invalidos");
+    if (empty($nombre) || empty($email) || empty($carrera) || empty($semestre)) {
+        header("Location: index.php?error=campos_vacios");
         exit();
     }
 
-    try {
-        // Insertar estudiante en la base de datos
-        $stmt = $pdo->prepare("INSERT INTO estudiantes (nombre, email, carrera, semestre, edad, telefono) 
-                              VALUES (?, ?, ?, ?, ?, ?)");
-        
-        if ($stmt->execute([$nombre, $email, $carrera, $semestre, $edad, $telefono])) {
-            header("Location: index.php?success=1");
-            exit();
-        } else {
-            header("Location: index.php?error=insercion_fallida");
-            exit();
-        }
-        
-    } catch(PDOException $e) {
-        // Manejar errores específicos
-        if ($e->getCode() == 23000) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        header("Location: index.php?error=email_invalido");
+        exit();
+    }
+
+    // Insertar en la base de datos
+    $sql = "INSERT INTO estudiantes (nombre, email, carrera, semestre, edad, telefono) 
+            VALUES (?, ?, ?, ?, ?, ?)";
+    
+    $stmt = $conexion->prepare($sql);
+    $stmt->bind_param("sssiis", $nombre, $email, $carrera, $semestre, $edad, $telefono);
+    
+    if ($stmt->execute()) {
+        header("Location: index.php?success=1");
+    } else {
+        // Verificar si es error de email duplicado
+        if ($conexion->errno == 1062) {
             header("Location: index.php?error=email_duplicado");
         } else {
-            header("Location: index.php?error=bd_error&mensaje=" . urlencode($e->getMessage()));
+            header("Location: index.php?error=1");
         }
-        exit();
     }
+    
+    $stmt->close();
+    $conexion->close();
 } else {
-    // Si alguien intenta acceder directamente, redirigir al index
     header("Location: index.php");
-    exit();
 }
 ?>
